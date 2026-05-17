@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   Users, Calendar, Archive, Settings, Search, Bell, ChevronDown,
-  Activity, AlertTriangle, ShieldCheck, Flame, Maximize2,
+  Activity, AlertTriangle, ShieldCheck, Flame,
   Send, Sparkles, FileSignature, Pill, FileDown, MoreHorizontal,
   Heart, Thermometer, TrendingUp, Clock, CheckCircle2,
-  Stethoscope, Eye, EyeOff, ZoomIn, MessageSquare, Plus, Layers,
+  Stethoscope, Eye, EyeOff, ZoomIn, ZoomOut, MessageSquare, Plus, Layers,
   LogOut, X, Image as ImageIcon, FlaskConical, FileText,
   Download, Printer, Trash2, ChevronRight, Check, Loader2
 } from "lucide-react";
@@ -15,7 +15,218 @@ import {
 
 const API = "http://localhost:8000";
 
-const C = {
+const NOVA_API   = "/nova-api";
+const NOVA_TOKEN = "nHAhjSNZQsOZCy4YBkAW2Hr3CIAyfgAe";
+
+const NOVA_CLASSES = [
+  "Egzama",
+  "Melanoma",
+  "Atopik Dermatit",
+  "Bazal Hücreli Karsinom (BCC)",
+  "Melanositik Nevüs (NV)",
+  "Benign Keratoz Benzeri Lezyonlar (BKL)",
+  "Psoriasis / Liken Planus",
+  "Seboreik Keratoz / Benign Tümörler",
+  "Tinea / Mantar Enfeksiyonu",
+];
+
+function buildNovaPayload(base64Image) {
+  return JSON.stringify({
+    module: "Server", executor: "App",
+    ws_channel: "/ws/5172778329b30cfe19dcb8f215806320",
+    app: {
+      nodes: [
+        {
+          type: "component", name: "ImageLoad",
+          configs: {
+            executor: {
+              name: "ConfigExecutor",
+              value: {
+                name: "ImageLoad",
+                value: {
+                  name: "ImageLoad",
+                  configs: {
+                    imageFieldType: {
+                      name: "imageFieldType",
+                      value: {
+                        name: "base64", value: "base64", type: "string", field: "option",
+                        path: { name: "basedata", value: base64Image, type: "string", field: "textInput" },
+                      },
+                      type: "object", field: "dependentDropdownlist",
+                    },
+                  },
+                },
+                type: "object", field: "option",
+              },
+              type: "executor", field: "dependentDropdownlist",
+            },
+          },
+          debug: "False", api: "False", uID: "IvcVdg",
+        },
+        {
+          type: "capsule", name: "Yolo",
+          configs: {
+            executor: {
+              name: "ConfigExecutor",
+              value: {
+                name: "Classification",
+                value: {
+                  name: "Classification",
+                  inputs: { name: "Classification", inputImage: { name: "inputImage", type: "object" } },
+                  configs: {
+                    configClassificationModelType: {
+                      name: "ConfigClassificationModelType",
+                      value: {
+                        name: "CustomWeight", value: "CustomWeight", type: "string", field: "option",
+                        customFieldStorage: {
+                          name: "storageID", value: "storageID", type: "object", field: "option",
+                          storageID: { name: "Id", value: 88032, type: "number", field: "filePicker", restart: true },
+                        },
+                        configDevice: {
+                          name: "ConfigDevice",
+                          value: {
+                            name: "ConfigDeviceGPU", value: "GPU", type: "string", field: "option",
+                            configHalf: {
+                              name: "Half",
+                              value: { name: "True", value: true, type: "bool", field: "option" },
+                              type: "object", field: "dropdownlist", restart: true,
+                            },
+                          },
+                          type: "object", field: "dependentDropdownlist", restart: true,
+                        },
+                        configNumPredictions: {
+                          name: "NumPredictions",
+                          value: { name: "top1", value: "1", type: "number", field: "option" },
+                          type: "object", field: "dropdownlist",
+                        },
+                      },
+                      type: "object", field: "dependentDropdownlist",
+                    },
+                  },
+                },
+                type: "object", field: "option",
+              },
+              type: "executor", field: "dependentDropdownlist", restart: true,
+            },
+          },
+          debug: "False", api: "False", uID: "iEHOsv",
+        },
+        {
+          type: "component", name: "Webhook",
+          configs: {
+            executor: {
+              name: "ConfigExecutor",
+              value: {
+                name: "WebhookData",
+                value: {
+                  name: "WebhookData",
+                  inputs: { name: "WebhookData", inputData: { name: "inputData", type: "object" } },
+                  configs: {
+                    url:            { name: "RequestURL",     value: "app_endpoint",               type: "string", field: "textInput" },
+                    method:         { name: "RequestMethod",  value: { name: "POST", value: "POST", type: "string", field: "option" }, type: "object", field: "dropdownlist" },
+                    queryParams:    { name: "QueryParams",    value: '{"exampleKey": "exampleVal"}', type: "string", field: "textInput" },
+                    headers:        { name: "Headers",        value: '{"exampleKey": "exampleVal"}', type: "string", field: "textInput" },
+                    requestTimeout: { name: "RequestTimeout", value: 2,                             type: "number", field: "textInput" },
+                  },
+                },
+                type: "object", field: "option",
+              },
+              type: "executor", field: "dependentDropdownlist",
+            },
+          },
+          debug: "False", api: "False", uID: "J0XFFE",
+        },
+        {
+          type: "component", name: "Webhook",
+          configs: {
+            executor: {
+              name: "ConfigExecutor",
+              value: {
+                name: "WebhookData",
+                value: {
+                  name: "WebhookData",
+                  inputs: { name: "WebhookData", inputData: { name: "inputData", type: "object" } },
+                  configs: {
+                    url:            { name: "RequestURL",     value: "puq-endpoint",               type: "string", field: "textInput" },
+                    method:         { name: "RequestMethod",  value: { name: "POST", value: "POST", type: "string", field: "option" }, type: "object", field: "dropdownlist" },
+                    queryParams:    { name: "QueryParams",    value: '{"exampleKey": "exampleVal"}', type: "string", field: "textInput" },
+                    headers:        { name: "Headers",        value: '{"exampleKey": "exampleVal"}', type: "string", field: "textInput" },
+                    requestTimeout: { name: "RequestTimeout", value: 2,                             type: "number", field: "textInput" },
+                  },
+                },
+                type: "object", field: "option",
+              },
+              type: "executor", field: "dependentDropdownlist",
+            },
+          },
+          debug: "False", api: "False", uID: "MLb9QX",
+        },
+      ],
+      connections: [
+        { node: "iEHOsv", nodeFrom: "IvcVdg", node_matching: { outputImage: "inputImage" } },
+        { node: "J0XFFE", nodeFrom: "iEHOsv", node_matching: { outputDetections: "inputData" } },
+        { node: "MLb9QX", nodeFrom: "iEHOsv", node_matching: { outputDetections: "inputData" } },
+      ],
+      outputs: {
+        "IvcVdg-outputImage": "object",
+        "iEHOsv-outputDetections": "list",
+        "J0XFFE-outputContent": "object",
+        "MLb9QX-outputContent": "object",
+      },
+      app: {
+        "access-token": "PrK3OqMonYflvkr5ucRDNv79zd_hCdRb",
+        "access-url": "http://dev.suite.novavision.ai/api/storage",
+      },
+      mode: "debug", debug: "true", app_id: "5AF0F0", payload: [],
+      ws_channel: "/ws/5172778329b30cfe19dcb8f215806320",
+      port: "6320", ssl: "DISABLE", service: "diginova-wsl",
+    },
+    workspace: "fe7ee8fc1959cc7214fa21c4840dff0a",
+    "access-token": "-d4F1nDq9UyM80jHIKM0SwmRKSFxnoyF",
+  });
+}
+
+function resizeToBase64(file, maxPx = 640, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(maxPx / img.width, maxPx / img.height, 1);
+      const canvas = document.createElement("canvas");
+      canvas.width  = Math.round(img.width  * ratio);
+      canvas.height = Math.round(img.height * ratio);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", quality).split(",")[1]);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function callNovaVision(base64Image) {
+  const res = await fetch(NOVA_API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain", "access-token": NOVA_TOKEN },
+    body: buildNovaPayload(base64Image),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`NovaVision HTTP ${res.status}: ${body.slice(0, 300)}`);
+  }
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text);
+    const detections = data?.iEHOsv?.configs?.executor?.value?.value?.outputs?.outputDetections?.value;
+    if (Array.isArray(detections) && detections.length > 0) {
+      const det = detections[0];
+      const disease = NOVA_CLASSES[det.classId] ?? `Sınıf ${det.classId}`;
+      return { disease, confidence: parseFloat(det.confidence) || 0.5 };
+    }
+    return { raw: text };
+  } catch {
+    return { raw: text };
+  }
+}
+  const C = {
   bg:"#13131f", surface:"#1c1c2e", surfaceAlt:"#22223a",
   border:"#2d2d44", borderSoft:"#252538", primary:"#8b5cf6",
   primaryDim:"#7c3aed", accent:"#22d3ee", accentDim:"#0891b2",
@@ -317,8 +528,9 @@ function PatientSidebar({patients, active, setActive, onAddPatient, onDeletePati
         {filtered.map(p=>{
           const sel=p.id===active.id;
           return (
-            <button key={p.id} onClick={()=>setActive(p)}
-                    className="group w-full text-left px-2 py-2 rounded-lg flex items-center gap-2.5 transition-colors"
+            <div key={p.id} role="button" tabIndex={0} onClick={()=>setActive(p)}
+                    onKeyDown={e=>e.key==="Enter"&&setActive(p)}
+                    className="group w-full text-left px-2 py-2 rounded-lg flex items-center gap-2.5 transition-colors cursor-pointer"
                     style={sel?{background:`linear-gradient(90deg,${C.primary}20,${C.primary}05)`,border:`1px solid ${C.primary}33`}:{border:"1px solid transparent"}}
                     onMouseEnter={e=>!sel&&(e.currentTarget.style.background=C.surfaceAlt)}
                     onMouseLeave={e=>!sel&&(e.currentTarget.style.background="transparent")}>
@@ -342,7 +554,7 @@ function PatientSidebar({patients, active, setActive, onAddPatient, onDeletePati
                   <Trash2 size={11}/>
                 </button>
               )}
-            </button>
+            </div>
           );
         })}
       </div>
@@ -408,10 +620,244 @@ function Header({patient,activeTab,setActiveTab,latestAnalysis}) {
   );
 }
 
+/* ── Disease Visuals ─────────────────────────────────────── */
+function DiseaseVisual({ disease, heatmap, overlay, conf, confPct }) {
+  const skins = {
+    "Egzama": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#f5c5a0 0%,#e8a882 40%,#d4885c 100%)",
+      lesion: (
+        <g>
+          <ellipse cx="55" cy="50" rx="22" ry="16" fill="rgba(200,50,50,0.7)" filter="url(#blur)"/>
+          <ellipse cx="90" cy="38" rx="14" ry="10" fill="rgba(210,60,60,0.6)" filter="url(#blur)"/>
+          <ellipse cx="75" cy="68" rx="18" ry="12" fill="rgba(190,40,40,0.65)" filter="url(#blur)"/>
+          <ellipse cx="38" cy="65" rx="10" ry="8"  fill="rgba(220,70,70,0.5)"  filter="url(#blur)"/>
+          <ellipse cx="108" cy="58" rx="12" ry="9" fill="rgba(200,55,55,0.6)"  filter="url(#blur)"/>
+        </g>
+      ),
+      heatEllipses: [
+        {cx:55,cy:50,rx:24,ry:18},{cx:90,cy:38,rx:16,ry:12},{cx:75,cy:68,rx:20,ry:14},
+      ],
+      overlayPaths: [
+        "M 33 50 Q 33 34 55 34 Q 77 34 77 50 Q 77 66 55 66 Q 33 66 33 50 Z",
+        "M 76 38 Q 76 28 90 28 Q 104 28 104 38 Q 104 48 90 48 Q 76 48 76 38 Z",
+        "M 57 68 Q 57 56 75 56 Q 93 56 93 68 Q 93 80 75 80 Q 57 80 57 68 Z",
+      ],
+      xform:"translate(70,54) scale(0.87) translate(-74,-54)",
+      color:"#ef4444",
+    },
+    "Melanoma": {
+      bg: "radial-gradient(ellipse 70% 60% at 40% 50%,#c89378 0%,#a87158 35%,#6e4634 70%,#2a1814 100%)",
+      lesion: (
+        <g>
+          <path d="M 70 28 Q 100 22, 115 48 Q 122 78, 92 96 Q 58 106, 36 84 Q 18 60, 32 36 Q 50 20, 70 28 Z"
+                fill="url(#melGrad)" opacity="0.9"/>
+          <ellipse cx="62" cy="55" rx="14" ry="10" fill="rgba(180,100,20,0.4)"/>
+          <ellipse cx="85" cy="62" rx="8"  ry="6"  fill="rgba(10,5,2,0.5)"/>
+          <ellipse cx="72" cy="42" rx="6"  ry="5"  fill="rgba(150,80,10,0.5)"/>
+          <defs>
+            <radialGradient id="melGrad" cx="40%" cy="40%">
+              <stop offset="0%"   stopColor="#3d1a08"/>
+              <stop offset="40%"  stopColor="#1a0a04"/>
+              <stop offset="100%" stopColor="#0a0503" stopOpacity="0.8"/>
+            </radialGradient>
+          </defs>
+        </g>
+      ),
+      xform:"translate(70,54) scale(0.74) translate(-70,-63)",
+      heatEllipses: [{cx:72,cy:60,rx:46,ry:38}],
+      overlayPaths: ["M 70 28 Q 100 22 115 48 Q 122 78 92 96 Q 58 106 36 84 Q 18 60 32 36 Q 50 20 70 28 Z"],
+      color:"#dc2626",
+    },
+    "Atopik Dermatit": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#f0d4c0 0%,#e0b89a 50%,#c89070 100%)",
+      lesion: (
+        <g>
+          <ellipse cx="65" cy="52" rx="32" ry="24" fill="rgba(210,80,60,0.5)" filter="url(#blur)"/>
+          <ellipse cx="65" cy="52" rx="28" ry="20" fill="rgba(220,90,70,0.35)" filter="url(#blur)"/>
+          {[0,1,2,3,4,5,6,7].map(i=>(
+            <line key={i} x1={42+i*8} y1={36+i%3*6} x2={44+i*8} y2={50+i%3*6}
+                  stroke="rgba(180,60,40,0.4)" strokeWidth="2" strokeLinecap="round"/>
+          ))}
+          {[0,1,2,3,4].map(i=>(
+            <ellipse key={i} cx={50+i*12} cy={62} rx="3" ry="2" fill="rgba(200,60,50,0.35)"/>
+          ))}
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.22) translate(-65,-52)",
+      heatEllipses: [{cx:65,cy:52,rx:34,ry:26}],
+      overlayPaths: ["M 33 52 Q 33 28 65 28 Q 97 28 97 52 Q 97 76 65 76 Q 33 76 33 52 Z"],
+      color:"#f97316",
+    },
+    "Bazal Hücreli Karsinom (BCC)": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#f8dfc8 0%,#ecc8a8 50%,#d9a882 100%)",
+      lesion: (
+        <g>
+          <ellipse cx="70" cy="54" rx="28" ry="22" fill="rgba(240,220,210,0.85)" filter="url(#blur)"/>
+          <ellipse cx="70" cy="54" rx="20" ry="16" fill="rgba(245,230,225,0.9)"/>
+          <ellipse cx="70" cy="54" rx="10" ry="8"  fill="rgba(210,180,170,0.7)"/>
+          {[0,1,2,3,4,5].map(i=>{
+            const a=i*60*Math.PI/180;
+            return <line key={i} x1={70} y1={54} x2={70+Math.cos(a)*26} y2={54+Math.sin(a)*20}
+                         stroke="rgba(180,80,80,0.5)" strokeWidth="1.2" opacity="0.7"/>;
+          })}
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.40) translate(-70,-54)",
+      heatEllipses: [{cx:70,cy:54,rx:30,ry:24}],
+      overlayPaths: ["M 42 54 Q 42 32 70 32 Q 98 32 98 54 Q 98 76 70 76 Q 42 76 42 54 Z"],
+      color:"#f59e0b",
+    },
+    "Melanositik Nevüs (NV)": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#e8c4a0 0%,#d4a878 50%,#b88050 100%)",
+      lesion: (
+        <g>
+          <ellipse cx="70" cy="54" rx="26" ry="24" fill="rgba(60,35,15,0.85)" filter="url(#blur)"/>
+          <ellipse cx="70" cy="54" rx="22" ry="20" fill="rgba(70,42,18,0.9)"/>
+          <ellipse cx="65" cy="50" rx="8"  ry="7"  fill="rgba(90,55,25,0.5)"/>
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.30) translate(-70,-54)",
+      heatEllipses: [{cx:70,cy:54,rx:24,ry:22}],
+      overlayPaths: ["M 48 54 Q 48 34 70 34 Q 92 34 92 54 Q 92 74 70 74 Q 48 74 48 54 Z"],
+      color:"#78716c",
+    },
+    "Benign Keratoz Benzeri Lezyonlar (BKL)": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#ddb888 0%,#c49060 50%,#a87040 100%)",
+      lesion: (
+        <g>
+          <path d="M 45 40 Q 55 32, 70 34 Q 85 32, 95 40 Q 105 50, 100 62 Q 95 75, 80 80 Q 65 85, 50 78 Q 38 70, 38 58 Q 36 46, 45 40 Z"
+                fill="rgba(100,60,20,0.8)"/>
+          <path d="M 48 43 Q 58 36, 70 38 Q 82 36, 91 43 Q 100 52, 96 63 Q 91 74, 78 78 Q 64 82, 52 76 Q 41 68, 42 57 Q 41 48, 48 43 Z"
+                fill="rgba(120,75,25,0.6)"/>
+          {[0,1,2,3,4,5,6].map(i=>(
+            <ellipse key={i} cx={52+i*7} cy={52+i%2*8} rx="4" ry="3" fill="rgba(80,45,15,0.35)"/>
+          ))}
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.14) translate(-70,-58)",
+      heatEllipses: [{cx:70,cy:57,rx:32,ry:26}],
+      overlayPaths: ["M 45 40 Q 55 32 70 34 Q 85 32 95 40 Q 105 50 100 62 Q 95 75 80 80 Q 65 85 50 78 Q 38 70 38 58 Q 36 46 45 40 Z"],
+      color:"#92400e",
+    },
+    "Psoriasis / Liken Planus": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#f0c8b0 0%,#dca888 50%,#c88060 100%)",
+      lesion: (
+        <g>
+          <ellipse cx="55" cy="48" rx="24" ry="18" fill="rgba(200,40,40,0.75)" filter="url(#blur)"/>
+          <ellipse cx="88" cy="58" rx="18" ry="14" fill="rgba(195,35,35,0.7)"  filter="url(#blur)"/>
+          <ellipse cx="68" cy="72" rx="20" ry="14" fill="rgba(205,42,42,0.72)" filter="url(#blur)"/>
+          {[0,1,2,3,4,5,6,7,8].map(i=>(
+            <ellipse key={i} cx={45+i*9} cy={46+i%3*10} rx="5" ry="3" fill="rgba(240,240,235,0.5)"/>
+          ))}
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.05) translate(-68,-58)",
+      heatEllipses: [{cx:55,cy:48,rx:26,ry:20},{cx:88,cy:58,rx:20,ry:16}],
+      overlayPaths: [
+        "M 31 48 Q 31 30 55 30 Q 79 30 79 48 Q 79 66 55 66 Q 31 66 31 48 Z",
+        "M 70 58 Q 70 44 88 44 Q 106 44 106 58 Q 106 72 88 72 Q 70 72 70 58 Z",
+      ],
+      color:"#7c3aed",
+    },
+    "Seboreik Keratoz / Benign Tümörler": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#d4b090 0%,#b88868 50%,#8c6040 100%)",
+      lesion: (
+        <g>
+          <path d="M 48 38 Q 62 28, 78 32 Q 94 28, 102 42 Q 112 55, 105 68 Q 98 82, 82 86 Q 64 90, 50 80 Q 36 72, 36 56 Q 34 44, 48 38 Z"
+                fill="rgba(35,20,8,0.88)"/>
+          <path d="M 52 42 Q 64 34, 78 37 Q 91 34, 98 46 Q 106 58, 100 68 Q 94 79, 80 82 Q 65 86, 53 77 Q 42 69, 42 56 Q 41 46, 52 42 Z"
+                fill="rgba(50,30,12,0.7)"/>
+          {[0,1,2,3,4,5,6,7,8,9].map(i=>(
+            <circle key={i} cx={52+i*7} cy={52+i%3*9} r={2+i%2} fill="rgba(20,10,4,0.5)"/>
+          ))}
+        </g>
+      ),
+      xform:"translate(70,54) scale(1.00) translate(-73,-59)",
+      heatEllipses: [{cx:72,cy:62,rx:38,ry:30}],
+      overlayPaths: ["M 48 38 Q 62 28 78 32 Q 94 28 102 42 Q 112 55 105 68 Q 98 82 82 86 Q 64 90 50 80 Q 36 72 36 56 Q 34 44 48 38 Z"],
+      color:"#6b7280",
+    },
+    "Tinea / Mantar Enfeksiyonu": {
+      bg: "radial-gradient(ellipse 80% 70% at 50% 50%,#e8c89a 0%,#d4a870 50%,#b88848 100%)",
+      lesion: (
+        <g>
+          <circle cx="70" cy="54" r="32" fill="none" stroke="rgba(200,60,40,0.8)" strokeWidth="5"/>
+          <circle cx="70" cy="54" r="24" fill="none" stroke="rgba(200,60,40,0.4)" strokeWidth="3"/>
+          <circle cx="70" cy="54" r="32" fill="rgba(200,60,40,0.12)"/>
+          <circle cx="70" cy="54" r="16" fill="rgba(220,190,160,0.4)"/>
+          {[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{
+            const a=i*30*Math.PI/180;
+            return <ellipse key={i} cx={70+Math.cos(a)*31} cy={54+Math.sin(a)*31} rx="3" ry="2.5"
+                            fill="rgba(200,60,40,0.6)" transform={`rotate(${i*30},${70+Math.cos(a)*31},${54+Math.sin(a)*31})`}/>;
+          })}
+        </g>
+      ),
+      xform:"translate(70,54) scale(0.98) translate(-70,-54)",
+      heatEllipses: [{cx:70,cy:54,rx:34,ry:34}],
+      overlayPaths: ["M 38 54 Q 38 22 70 22 Q 102 22 102 54 Q 102 86 70 86 Q 38 86 38 54 Z"],
+      color:"#10b981",
+    },
+  };
+
+  const v = skins[disease] || skins["Melanoma"];
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0" style={{background: v.bg}}/>
+      {/* lesion + overlay paths — each disease normalised to (70,54) via xform */}
+      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 140 108" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="blur"><feGaussianBlur stdDeviation="2.5"/></filter>
+        </defs>
+        <g transform={v.xform}>
+          {v.lesion}
+          {overlay && v.overlayPaths?.map((d, i) => (
+            <path key={i} d={d} fill="none" stroke="#22d3ee" strokeWidth="1.5" strokeDasharray="4 3" opacity="0.95">
+              <animate attributeName="stroke-dashoffset" from="0" to="14" dur="1.5s" repeatCount="indefinite"/>
+            </path>
+          ))}
+        </g>
+      </svg>
+      {/* heatmap layer — separate SVG so blend mode doesn't wash out the lesion */}
+      {heatmap && (
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 140 108"
+             preserveAspectRatio="xMidYMid meet" style={{mixBlendMode:"multiply"}}>
+          <defs>
+            <filter id="heatBlur"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <g transform={v.xform}>
+            {v.heatEllipses?.map((e, i) => (
+              <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry}
+                       fill={v.color} opacity="0.38" filter="url(#heatBlur)">
+                <animate attributeName="opacity" values="0.28;0.48;0.28" dur="2s" repeatCount="indefinite"/>
+              </ellipse>
+            ))}
+          </g>
+        </svg>
+      )}
+      {overlay && conf !== null && (
+        <>
+          <div className="absolute top-[22%] left-[36%] text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-900 pointer-events-none"
+               style={{background:"#22d3ee"}}>
+            conf {conf.toFixed(2)}
+          </div>
+          <div className="absolute bottom-[22%] right-[30%] text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-900 max-w-[130px] truncate pointer-events-none"
+               style={{background:"#f59e0b"}}>
+            {disease}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 /* ── NovaVisionViewer ────────────────────────────────────── */
 function NovaVisionViewer({latestAnalysis}) {
   const [heatmap,setHeatmap]=useState(false);
   const [overlay,setOverlay]=useState(true);
+  const [zoom,setZoom]=useState(1);
+  const zoomIn  = () => setZoom(z => Math.min(+(z+0.5).toFixed(1), 8));
+  const zoomOut = () => setZoom(z => Math.max(+(z-0.5).toFixed(1), 0.3));
   const disease = latestAnalysis?.disease_name || "—";
   const conf    = latestAnalysis ? latestAnalysis.confidence : null;
   const confPct = conf !== null ? Math.round(conf * 100) : null;
@@ -424,35 +870,20 @@ function NovaVisionViewer({latestAnalysis}) {
                   <div className="flex items-center gap-1.5">
                     <ToolBtn icon={overlay?Eye:EyeOff} active={overlay} onClick={()=>setOverlay(!overlay)} label="Lezyon" tone="accent"/>
                     <ToolBtn icon={Flame} active={heatmap} onClick={()=>setHeatmap(!heatmap)} label="Isı Haritası" tone="rose"/>
-                    <ToolBtn icon={ZoomIn} label="Yakınlaştır"/>
-                    <ToolBtn icon={Maximize2} label="Tam ekran"/>
+                    <ToolBtn icon={ZoomIn} onClick={zoomIn} label="Yakınlaştır"/>
+                    <ToolBtn icon={ZoomOut} onClick={zoomOut} label="Uzaklaştır"/>
                   </div>
                 }>
-      <div className="relative aspect-[16/8] overflow-hidden"
+      <div className="relative aspect-[16/12] overflow-hidden"
            style={{background:"linear-gradient(135deg,#0e0e18 0%,#1a1a2e 50%,#0a0a14 100%)"}}>
-        <div className="absolute inset-0 opacity-90"
-             style={{background:"radial-gradient(ellipse 70% 60% at 35% 50%,#c89378 0%,#a87158 35%,#6e4634 70%,#2a1814 100%)"}}/>
-        <div className="absolute" style={{left:"42%",top:"38%",width:"120px",height:"100px"}}>
-          <div className="absolute inset-0 rounded-[55%_45%_60%_40%/50%_60%_40%_50%]"
-               style={{background:"radial-gradient(ellipse at 40% 40%,#2b1610 0%,#1a0e08 40%,#0d0604 70%,transparent 100%)"}}/>
-          {heatmap&&(
-            <div className="absolute -inset-4 rounded-full mix-blend-screen animate-pulse"
-                 style={{background:"radial-gradient(circle,rgba(244,63,94,0.55) 0%,rgba(251,146,60,0.35) 35%,rgba(250,204,21,0.2) 60%,transparent 80%)"}}/>
-          )}
-          {overlay&&(
-            <>
-              <svg className="absolute -inset-2 w-[calc(100%+1rem)] h-[calc(100%+1rem)]" viewBox="0 0 140 120">
-                <path d="M 70 10 Q 110 15, 125 50 Q 130 90, 95 108 Q 50 115, 20 90 Q 5 55, 25 25 Q 45 8, 70 10 Z"
-                      fill="none" stroke={C.accent} strokeWidth="1.5" strokeDasharray="4 3" opacity="0.95">
-                  <animate attributeName="stroke-dashoffset" from="0" to="14" dur="1.5s" repeatCount="indefinite"/>
-                </path>
-              </svg>
-              <div className="absolute -top-6 left-0 text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-900"
-                   style={{background:C.accent}}>{confPct !== null ? `conf ${conf.toFixed(2)}` : "conf —"}</div>
-              <div className="absolute -bottom-5 right-0 text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-900"
-                   style={{background:C.amber}}>{disease}</div>
-            </>
-          )}
+        <div style={{transform:`scale(${zoom})`,transformOrigin:"center",transition:"transform 0.3s ease",width:"100%",height:"100%"}}>
+        <DiseaseVisual
+          disease={disease}
+          heatmap={heatmap}
+          overlay={overlay && !!latestAnalysis}
+          conf={conf}
+          confPct={confPct}
+        />
         </div>
         <div className="absolute inset-0 pointer-events-none opacity-[0.07]"
              style={{backgroundImage:"linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)",backgroundSize:"32px 32px"}}/>
@@ -1266,11 +1697,28 @@ function SummaryTab({chatMessages, setMessages, analyzing, chatLoading, onSend, 
   );
 }
 
-function ImagesTab({analyses}) {
-  const [selected,setSelected]=useState(null);
-  const list = analyses || [];
+function ImagesTab({patientId}) {
+  const [list,setList]       = useState([]);
+  const [selected,setSelected] = useState(null);
+  const [loading,setLoading] = useState(false);
 
-  useEffect(() => { setSelected(list[0] || null); }, [list.length]);
+  useEffect(() => {
+    if (!patientId) return;
+    setLoading(true);
+    fetch(`${API}/patients/${patientId}/images`)
+      .then(r => r.json())
+      .then(d => { const arr = Array.isArray(d) ? d : []; setList(arr); setSelected(arr[0] || null); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  if (loading) {
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <Loader2 size={24} className="animate-spin" style={{color:C.accent}}/>
+      </div>
+    );
+  }
 
   if (list.length === 0) {
     return (
@@ -1797,11 +2245,44 @@ function VisitDetailModal({visit, patient, onClose, onAnalyze, onUpdated}) {
 
 /* ── AnalyzeForVisitModal ────────────────────────────────── */
 function AnalyzeForVisitModal({visit, patient, onClose, onSubmit}) {
-  const [imageUrl, setImageUrl] = useState("");
+  const [file,      setFile]      = useState(null);
+  const [preview,   setPreview]   = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error,     setError]     = useState("");
+  const fileRef = useRef(null);
+
+  const handleFile = (f) => {
+    if (!f || !f.type.startsWith("image/")) return;
+    setFile(f);
+    setError("");
+    const reader = new FileReader();
+    reader.onload = e => setPreview(e.target.result);
+    reader.readAsDataURL(f);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    handleFile(e.dataTransfer.files[0]);
+  };
+
+  const handleSubmit = async () => {
+    if (!file) { setError("Lütfen bir görüntü dosyası seçin."); return; }
+    setAnalyzing(true); setError("");
+    try {
+      const base64 = await resizeToBase64(file);
+      const novaVisionResult = await callNovaVision(base64);
+      onSubmit({ image_url: `data:image/jpeg;base64,${base64}`, novaVisionResult });
+    } catch(e) {
+      setError("NovaVision API hatası: " + e.message);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center"
          style={{background:"rgba(0,0,0,0.7)",backdropFilter:"blur(4px)"}}>
-      <div className="w-[440px] rounded-2xl flex flex-col" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+      <div className="w-[480px] rounded-2xl flex flex-col" style={{background:C.surface,border:`1px solid ${C.border}`}}>
         <div className="px-5 py-4 flex items-center justify-between" style={{borderBottom:`1px solid ${C.border}`}}>
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-lg flex items-center justify-center"
@@ -1809,33 +2290,75 @@ function AnalyzeForVisitModal({visit, patient, onClose, onSubmit}) {
               <Sparkles size={14} style={{color:C.accent}}/>
             </div>
             <div>
-              <div className="text-[15px] font-semibold text-zinc-100">Analiz Ekle</div>
+              <div className="text-[15px] font-semibold text-zinc-100">Görüntü Analizi</div>
               <div className="text-[11px]" style={{color:C.textLo}}>{visit.complaint || "Muayene"} · {patient.name}</div>
             </div>
           </div>
           <button onClick={onClose} style={{color:C.textMid}}><X size={16}/></button>
         </div>
         <div className="px-5 py-4 space-y-3">
-          <div>
-            <label className="text-[11px] uppercase tracking-wider block mb-1.5" style={{color:C.textLo}}>Görsel URL <span style={{color:C.textLo}}>(opsiyonel)</span></label>
-            <input value={imageUrl} onChange={e=>setImageUrl(e.target.value)}
-                   placeholder="https://… (boş = mock görsel)"
-                   className="w-full rounded-lg px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-                   style={{background:C.bg,border:`1px solid ${C.border}`}}
-                   onFocus={e=>(e.target.style.borderColor=C.accent+"66")}
-                   onBlur={e=>(e.target.style.borderColor=C.border)}/>
+          <div
+            onClick={() => fileRef.current?.click()}
+            onDrop={handleDrop}
+            onDragOver={e => e.preventDefault()}
+            className="relative rounded-xl overflow-hidden cursor-pointer flex items-center justify-center"
+            style={{
+              height: preview ? 200 : 140,
+              background: preview ? "transparent" : C.bg,
+              border: `2px dashed ${preview ? C.accent+"66" : C.border}`,
+              transition: "border-color 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = C.accent+"66"}
+            onMouseLeave={e => e.currentTarget.style.borderColor = preview ? C.accent+"66" : C.border}
+          >
+            {preview
+              ? <img src={preview} alt="Önizleme" className="w-full h-full object-contain rounded-xl"/>
+              : (
+                <div className="flex flex-col items-center gap-2" style={{color:C.textLo}}>
+                  <ImageIcon size={28} style={{color:C.accent,opacity:0.7}}/>
+                  <div className="text-[12px] text-center">
+                    <span style={{color:C.accent}}>Dosya seç</span> ya da buraya sürükle
+                  </div>
+                  <div className="text-[10px]">JPG, PNG, WEBP</div>
+                </div>
+              )
+            }
+            {preview && (
+              <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[10px]"
+                   style={{background:`${C.bg}cc`,color:C.textMid}}>
+                {file?.name}
+              </div>
+            )}
           </div>
-          <div className="text-[11px] px-3 py-2 rounded-lg" style={{background:`${C.accent}0d`,border:`1px solid ${C.accent}25`,color:C.textMid}}>
-            NovaVision (mock) + PUQ.ai raporu bu ziyarete bağlı olarak kaydedilecek.
+          <input ref={fileRef} type="file" accept="image/*" className="hidden"
+                 onChange={e => handleFile(e.target.files[0])}/>
+          {preview && (
+            <button onClick={() => { setFile(null); setPreview(null); }}
+                    className="text-[11px] flex items-center gap-1" style={{color:C.textLo}}>
+              <X size={11}/>Görseli kaldır
+            </button>
+          )}
+          <div className="text-[11px] px-3 py-2 rounded-lg flex items-center gap-2"
+               style={{background:`${C.accent}0d`,border:`1px solid ${C.accent}25`,color:C.textMid}}>
+            <Sparkles size={11} style={{color:C.accent}}/>
+            NovaVision ile analiz yapılacak ve PUQ.ai raporu bu ziyarete bağlanacak.
           </div>
+          {error && (
+            <div className="text-[12px] px-3 py-2 rounded-lg"
+                 style={{background:`${C.rose}15`,border:`1px solid ${C.rose}40`,color:"#fda4af"}}>
+              {error}
+            </div>
+          )}
         </div>
         <div className="px-5 py-3 flex justify-end gap-2" style={{borderTop:`1px solid ${C.border}`}}>
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-[13px]"
+          <button onClick={onClose} disabled={analyzing}
+                  className="px-4 py-2 rounded-lg text-[13px]"
                   style={{border:`1px solid ${C.border}`,color:C.textMid}}>İptal</button>
-          <button onClick={()=>onSubmit({image_url: imageUrl.trim() || "https://example.com/dermoscopy.jpg"})}
-                  className="px-5 py-2 rounded-lg text-[13px] font-medium text-white flex items-center gap-1.5"
+          <button onClick={handleSubmit} disabled={analyzing || !file}
+                  className="px-5 py-2 rounded-lg text-[13px] font-medium text-white flex items-center gap-1.5 disabled:opacity-50"
                   style={{background:`linear-gradient(135deg,${C.accent},${C.accentDim})`,boxShadow:`0 4px 12px -4px ${C.accent}80`}}>
-            <Sparkles size={14}/>Analizi Başlat
+            {analyzing ? <Loader2 size={14} className="animate-spin"/> : <Sparkles size={14}/>}
+            {analyzing ? "NovaVision analiz ediyor…" : "Analizi Başlat"}
           </button>
         </div>
       </div>
@@ -2130,37 +2653,60 @@ export default function Dashboard() {
     loadLabData(activePatient.dbId);
   }, [activePatient?.dbId]);
 
-  const analyze = async ({complaint, image_url, visit_id}) => {
+  const analyze = async ({complaint, image_url, visit_id, novaVisionResult}) => {
     const patientId = activePatient.dbId;
     if (!patientId || analyzing) return;
 
     setAnalyzing(true);
     setActiveTab("Özet");
+
+    const novaDisease    = novaVisionResult?.disease;
+    const novaConfidence = novaVisionResult?.confidence;
+
     setChatMessages(m => [...m, {
       role: "doc",
       text: `Analiz başlatıldı${complaint ? ` · ${complaint}` : ""}`,
       time: now()
     }]);
 
+    if (novaDisease) {
+      setChatMessages(m => [...m, {
+        role: "ai",
+        text: `NovaVision → ${novaDisease} (güven: %${Math.round((novaConfidence || 0) * 100)})`,
+        time: now()
+      }]);
+      setLatestAnalysis({ disease_name: novaDisease, confidence: novaConfidence, analyzed_at: new Date().toISOString() });
+    } else if (novaVisionResult?.raw) {
+      setChatMessages(m => [...m, {
+        role: "ai",
+        text: `NovaVision yanıtı: ${novaVisionResult.raw.slice(0, 200)}`,
+        time: now()
+      }]);
+    }
+
     try {
       const res = await fetch(`${API}/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ patient_id: patientId, image_url, complaint, visit_id })
+        body: JSON.stringify({ patient_id: patientId, image_url, complaint, visit_id,
+          nova_disease: novaDisease || undefined,
+          nova_confidence: novaConfidence || undefined })
       });
       const data = await res.json();
       const report = data.report && data.report !== "PUQ.ai rapor oluşturamadı."
         ? data.report
         : "Rapor oluşturulamadı. Lütfen tekrar deneyin.";
-      setLatestAnalysis({ disease_name: data.disease, confidence: data.confidence, analyzed_at: new Date().toISOString() });
-      fetch(`${API}/patients/${patientId}/visits`).then(r=>r.json()).then(d=>setVisits(Array.isArray(d)?d:[])).catch(()=>{});
-      if (data.is_mock) {
-        setChatMessages(m => [...m, {
-          role: "ai",
-          text: "⚠️ NovaVision modeline ulaşılamadı — bu sonuç demo verileriyle üretilmiştir, klinik karar için kullanmayın.",
-          time: now()
-        }]);
+      if (!novaDisease) {
+        setLatestAnalysis({ disease_name: data.disease, confidence: data.confidence, analyzed_at: new Date().toISOString() });
+        if (data.is_mock) {
+          setChatMessages(m => [...m, {
+            role: "ai",
+            text: "⚠️ NovaVision modeline ulaşılamadı — bu sonuç demo verileriyle üretilmiştir, klinik karar için kullanmayın.",
+            time: now()
+          }]);
+        }
       }
+      fetch(`${API}/patients/${patientId}/visits`).then(r=>r.json()).then(d=>setVisits(Array.isArray(d)?d:[])).catch(()=>{});
       setChatMessages(m => [...m, { role: "ai", text: report, time: now() }]);
     } catch {
       setChatMessages(m => [...m, {
@@ -2279,7 +2825,7 @@ export default function Dashboard() {
             <Header patient={activePatient} activeTab={activeTab} setActiveTab={setActiveTab} latestAnalysis={latestAnalysis}/>
             <main className="flex-1 overflow-hidden flex flex-col min-h-0">
               {activeTab==="Özet"       && <SummaryTab chatMessages={chatMessages} setMessages={setChatMessages} analyzing={analyzing} chatLoading={chatLoading} onSend={sendChat} latestAnalysis={latestAnalysis} visits={visits} onVisitClick={setSelectedVisit} onNewVisit={()=>setShowNewVisit(true)} hasPatient={!!activePatient?.dbId} vitals={vitals} lesionMeasurements={lesionMeasurements} onAddVitals={()=>setShowVitalsModal(true)}/>}
-              {activeTab==="Görüntüler" && <ImagesTab analyses={visits.flatMap(v => v.analysis_results || [])}/>}
+              {activeTab==="Görüntüler" && <ImagesTab patientId={activePatient?.dbId}/>}
               {activeTab==="Lab"        && <LabTab labResults={labResults} onAddLab={()=>setShowLabModal(true)}/>}
               {activeTab==="Reçeteler"  && <PrescriptionsTab prescriptions={prescriptions} openModal={openModal}/>}
             </main>
@@ -2304,7 +2850,7 @@ export default function Dashboard() {
         <VisitDetailModal
           visit={selectedVisit}
           patient={activePatient}
-          onClose={()=>{ setSelectedVisit(null); setPendingVisitAnalysis(null); }}
+          onClose={()=>setSelectedVisit(null)}
           onAnalyze={visit => { setPendingVisitAnalysis(visit); }}
           onUpdated={updated => {
             setVisits(vs => vs.map(v => v.id === updated.id ? {...v, ...updated} : v));
@@ -2333,12 +2879,13 @@ export default function Dashboard() {
           visit={pendingVisitAnalysis}
           patient={activePatient}
           onClose={()=>setPendingVisitAnalysis(null)}
-          onSubmit={({image_url})=>{
+          onSubmit={({image_url, novaVisionResult})=>{
             setPendingVisitAnalysis(null);
             analyze({
               complaint: pendingVisitAnalysis.complaint,
               image_url,
               visit_id: pendingVisitAnalysis.id,
+              novaVisionResult,
             });
           }}
         />
